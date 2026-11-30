@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Krabs Lagoon | Canadaverse</title>
+    <meta name="description" content="Explore the current public MeshCore Canada snapshot by neighbourhood, role and observed route links." />
+    <link rel="canonical" href="https://canadaverse.org/krab/lagoon/" />
+    <meta property="og:title" content="Krabs Lagoon" />
+    <meta property="og:description" content="A cluster-first, accessible view of the current public MeshCore Canada snapshot." />
+    <meta property="og:image" content="https://canadaverse.org/assets/brand/canadaverse-premium-banner-v2-branded-1500x500.png" />
+    <meta property="og:url" content="https://canadaverse.org/krab/lagoon/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/emblem.svg" />
+    <link rel="stylesheet" href="assets/krabs-lagoon.css" />
+    <link rel="stylesheet" href="assets/krabs-lagoon-bbs.css" />
+    <script type="module" src="scripts/krabs-lagoon.js"></script>
+  </head>
+  <body data-page="krabs-lagoon">
+    <a class="skip-link" href="#lagoon-main">Skip to Lagoon</a>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a class="brand" href="https://canadaverse.org/">
+          <img src="assets/emblem.svg" alt="" width="38" height="38" />
+          <span class="brand-copy"><strong>Canadaverse</strong><span>Krabs Lagoon</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="https://canadaverse.org/">Home</a>
+          <a href="https://github.com/n30nex/Krabs-Lagoon">GitHub</a>
+          <a href="./" aria-current="page">Lagoon</a>
+          <a href="https://live.meshcore.ca/#/map">Map</a>
+          <a href="https://live.meshcore.ca/#/packets">Packets</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lagoon-app" id="lagoon-main">
+      <header class="lagoon-hud" aria-labelledby="lagoon-title">
+        <div class="lagoon-title-group">
+          <p>MeshCore Canada · Beacon</p>
+          <h1 id="lagoon-title">Krabs Lagoon</h1>
+        </div>
+        <dl class="lagoon-hud-metrics" aria-label="Current scope">
+          <div><dt>Selected window</dt><dd id="metric-visible">—</dd></div>
+          <div><dt>Links available</dt><dd id="metric-links">—</dd></div>
+          <div><dt>Active observers</dt><dd id="metric-network">—</dd></div>
+        </dl>
+        <div class="lagoon-hud-actions">
+          <button id="share-button" class="quiet-button" type="button">Share</button>
+          <button id="help-button" class="quiet-button" type="button" aria-haspopup="dialog">Help</button>
+        </div>
+      </header>
+
+      <section id="data-banner" class="data-banner is-loading" aria-label="Data status">
+        <span id="data-state-icon" class="state-icon" aria-hidden="true">◌</span>
+        <div><strong id="data-state-title">Loading public snapshot</strong><span id="data-state-detail">Retrieving the latest Beacon snapshot.</span></div>
+        <button id="retry-button" class="quiet-button" type="button" hidden>Retry</button>
+      </section>
+      <p id="status-live" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+
+      <div class="lagoon-layout">
+        <aside class="explore-rail" id="explore-rail" aria-label="Explore and filter">
+          <div class="rail-heading">
+            <div><span class="eyebrow">Explore</span><h2>Current view</h2></div>
+            <button id="filters-close" class="icon-button mobile-only" type="button" aria-label="Close filters">×</button>
+          </div>
+          <form id="filter-form">
+            <label class="control-block" for="search-input"><span>Search nodes</span><input id="search-input" type="search" autocomplete="off" maxlength="64" placeholder="Name, region, or role" aria-keyshortcuts="/" /></label>
+            <label class="control-block" for="window-select"><span>Activity window</span><select id="window-select">
+              <option value="15">Last 15 minutes</option><option value="60">Last hour</option><option value="360">Last 6 hours</option><option value="1440">Last 24 hours</option><option value="4320">Last 72 hours</option>
+            </select></label>
+            <fieldset class="role-filters"><legend>Roles</legend>
+              <label><input type="checkbox" name="role" value="repeater" /><span>Repeater</span></label>
+              <label><input type="checkbox" name="role" value="companion" /><span>Companion</span></label>
+              <label><input type="checkbox" name="role" value="observer" /><span>Observer</span></label>
+              <label><input type="checkbox" name="role" value="room" /><span>Room</span></label>
+              <label><input type="checkbox" name="role" value="other" /><span>Other</span></label>
+            </fieldset>
+            <div class="control-pair">
+              <label class="control-block" for="status-select"><span>Status</span><select id="status-select"><option value="all">All statuses</option><option value="active">Active ≤15m</option><option value="recent">Recent ≤60m</option><option value="quiet">Quiet &gt;60m</option><option value="unknown">Unknown</option></select></label>
+              <label class="control-block" for="evidence-select"><span>Route evidence</span><select id="evidence-select"><option value="all">Any route</option><option value="multiple">Multiple routes</option></select></label>
+            </div>
+            <label class="control-block" for="links-select"><span>Links</span><select id="links-select"><option value="all">All visible</option><option value="focus">Selected node only</option><option value="off">Off</option></select></label>
+            <button id="reset-filters" class="secondary-button" type="reset">Reset filters</button>
+          </form>
+          <section class="role-summary" aria-labelledby="role-summary-title">
+            <h3 id="role-summary-title">Visible roles</h3>
+            <ul id="role-summary-list"><li>Waiting for data…</li></ul>
+          </section>
+          <p class="rail-note"><strong>Read only.</strong> Network observations come from MeshCore Canada. Lagoon uses no local radio.</p>
+        </aside>
+
+        <section class="lagoon-workspace" aria-label="Lagoon views">
+          <div class="desktop-tabs" role="tablist" aria-label="Lagoon views">
+            <button role="tab" id="tab-lagoon" aria-controls="panel-lagoon" aria-selected="true" data-view="lagoon">Mesh</button>
+            <button role="tab" id="tab-nodes" aria-controls="panel-nodes" aria-selected="false" data-view="nodes" tabindex="-1">Nodes</button>
+            <button role="tab" id="tab-activity" aria-controls="panel-activity" aria-selected="false" data-view="activity" tabindex="-1">Activity</button>
+            <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" data-view="about" tabindex="-1">About</button>
+          </div>
+
+          <section class="view-panel mesh-panel" id="panel-lagoon" role="tabpanel" aria-labelledby="tab-lagoon" data-view-panel="lagoon">
+            <div class="canvas-toolbar" aria-label="Mesh canvas controls">
+              <button id="filters-open" class="tool-button mobile-only" type="button" aria-expanded="false" aria-controls="explore-rail">Filters</button>
+              <div class="toolbar-group" aria-label="Zoom controls"><button id="zoom-out" class="tool-button" type="button" aria-label="Zoom out">−</button><button id="zoom-in" class="tool-button" type="button" aria-label="Zoom in">+</button><button id="fit-button" class="tool-button" type="button">Fit</button></div>
+              <button id="fullscreen-button" class="tool-button" type="button">Full screen</button>
+              <button id="pause-button" class="tool-button" type="button" aria-pressed="false">Pause motion</button>
+              <span class="quality-key" aria-label="Solid line: multiple routes. Dashed: one route."><i class="strong"></i>Multiple routes <i class="unknown"></i>One route</span>
+            </div>
+            <figure class="lagoon-figure">
+              <div class="canvas-wrap">
+                <canvas id="lagoon-canvas" tabindex="0" role="img" aria-describedby="canvas-summary canvas-instructions" aria-label="Interactive Lagoon mesh topology"></canvas>
+                <div id="canvas-state" class="canvas-state" aria-live="off"><strong>Loading the Lagoon</strong><span>The semantic node list remains available if art cannot load.</span></div>
+              </div>
+              <figcaption id="canvas-summary">Lagoon snapshot loading.</figcaption>
+              <p id="canvas-instructions" class="visually-hidden">Select a node with pointer or use the Nodes tab. When the canvas is focused, use plus and minus to zoom, zero to fit, and arrow keys to pan.</p>
+            </figure>
+            <section class="activity-strip" aria-label="Snapshot semantics"><strong>Snapshot, not an event stream.</strong><span id="snapshot-strip">Links show adjacent hops identified in recorded routes.</span></section>
+          </section>
+
+          <section class="view-panel nodes-panel" id="panel-nodes" role="tabpanel" aria-labelledby="tab-nodes" data-view-panel="nodes" hidden>
+            <header class="panel-header"><div><span class="eyebrow">Authoritative DOM view</span><h2>Nodes in the current view</h2><p id="node-results-summary">Loading nodes…</p></div><label for="sort-select">Sort <select id="sort-select"><option value="seen">Most recently seen</option><option value="name">Name</option><option value="role">Role</option><option value="neighbors">Neighbours</option></select></label></header>
+            <ul id="node-list" class="node-list" aria-label="Filtered nodes"></ul>
+            <button id="load-more-nodes" class="secondary-button load-more" type="button" hidden>Show 50 more</button>
+          </section>
+
+          <section class="view-panel activity-panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity" data-view-panel="activity" hidden>
+            <header class="panel-header"><div><span class="eyebrow">Current aggregate snapshot</span><h2>Activity</h2><p id="stats-window">Network totals come from the Beacon reporting window.</p></div></header>
+            <dl class="activity-cards">
+              <div><dt>Visible nodes</dt><dd id="activity-visible">—</dd></div><div><dt>Network packets</dt><dd id="activity-observer">Unknown</dd></div><div><dt>Active observers</dt><dd id="activity-network">Unknown</dd></div><div><dt>Link graph</dt><dd id="activity-graph">Checking</dd></div>
+            </dl>
+            <section class="honesty-card"><h3>Historical timeline unavailable</h3><p>Lagoon keeps only its latest snapshot. No packet history or message contents are stored.</p></section>
+          </section>
+
+          <section class="view-panel about-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" data-view-panel="about" hidden>
+            <header class="panel-header"><div><span class="eyebrow">How to read the Lagoon</span><h2>About this view</h2></div></header>
+            <div class="about-grid">
+              <section><h3>Neighbourhoods</h3><p>Clusters are Lagoon neighbourhoods, not a geographic map. The code names the region that most recently heard a node, not the physical location of the radio. Unassigned nodes stay in “Mesh”.</p></section>
+              <section><h3>Freshness</h3><p>The feed refreshes every five minutes. After ten minutes it is marked stale, even if the browser can still fetch it. Individual nodes have their own last-seen times.</p></section>
+              <section><h3>Status</h3><p>Active ≤15 minutes, Recent ≤60 minutes, Quiet beyond 60 minutes within the chosen window, and Unknown when no valid timestamp exists.</p></section>
+              <section><h3>Route evidence</h3><p>A solid line appears in more than one sampled route; a dashed line appears in one. Neither measures signal strength. Unresolved hops never create a link.</p></section>
+              <section><h3>Motion</h3><p>Routes form a snapshot, not a packet stream. Pause motion remains available and data continues to refresh. Reduced-motion settings are respected.</p></section>
+              <section><h3>Public boundary</h3><p>Only existing public read-only endpoints are used. Raw graph identifiers and coordinates are never placed in shared URLs or browser storage.</p></section>
+            </div>
+            <nav class="about-links" aria-label="Related public views"><a href="https://live.meshcore.ca/#/map">Geographic Map</a><a href="https://live.meshcore.ca/#/packets">Public Packets</a><a href="https://carto.canadaverse.org/">Carto Live</a></nav>
+          </section>
+        </section>
+
+        <aside class="inspector-rail" id="inspector" aria-labelledby="inspector-title">
+          <div class="rail-heading"><div><span class="eyebrow">Inspector</span><h2 id="inspector-title">Select a node</h2></div><button id="inspector-close" class="icon-button" type="button" aria-label="Close node inspector" hidden>×</button></div>
+          <div id="inspector-content"><p>Choose a cluster, select a node on the Mesh, or use the precise Nodes list. Hover previews are supplementary; selection works with keyboard and touch.</p></div>
+          <div id="inspector-actions" class="inspector-actions" hidden><button id="focus-node" class="primary-button" type="button">Focus</button><button id="show-neighbours" class="secondary-button" type="button" aria-pressed="false">Show neighbours</button><button id="copy-node-link" class="secondary-button" type="button">Copy link</button><button id="clear-selection" class="quiet-button" type="button">Clear selection</button></div>
+        </aside>
+      </div>
+
+      <nav class="mobile-tabs" role="tablist" aria-label="Lagoon mobile views">
+        <button role="tab" aria-selected="true" data-view="lagoon">Mesh</button><button role="tab" aria-selected="false" data-view="nodes" tabindex="-1">Nodes</button><button role="tab" aria-selected="false" data-view="activity" tabindex="-1">Activity</button><button role="tab" aria-selected="false" data-view="about" tabindex="-1">About</button>
+      </nav>
+    </main>
+
+    <dialog id="help-dialog" class="lagoon-dialog" aria-labelledby="help-title">
+      <form method="dialog"><button class="dialog-close icon-button" aria-label="Close help">×</button></form>
+      <span class="eyebrow">Lagoon guide</span><h2 id="help-title">Explore a public snapshot</h2>
+      <ol><li>Clusters are Lagoon neighbourhoods, not a geographic map.</li><li>Select a cluster or node. Use Nodes for the precise keyboard and screen-reader list.</li><li>Lines represent consecutive hops identified by Beacon. They do not establish that a link is currently reachable.</li></ol>
+      <h3>Keyboard</h3><p><kbd>/</kbd> search, <kbd>?</kbd> help, <kbd>Esc</kbd> close/clear, canvas <kbd>+</kbd>/<kbd>−</kbd> zoom, <kbd>0</kbd> fit, arrow keys pan.</p>
+      <p>Snapshot age, node last-seen time and the network reporting window are shown separately.</p>
+    </dialog>
+
+    <dialog id="choice-dialog" class="lagoon-dialog" aria-labelledby="choice-title"><span class="eyebrow">Overlapping nodes</span><h2 id="choice-title">Choose a node</h2><div id="choice-list" class="choice-list"></div><form method="dialog"><button class="secondary-button">Cancel</button></form></dialog>
+    <dialog id="share-dialog" class="lagoon-dialog" aria-labelledby="share-title"><form method="dialog"><button class="dialog-close icon-button" aria-label="Close share link">×</button></form><h2 id="share-title">Copy this Lagoon link</h2><label class="control-block" for="share-url"><span>Share URL</span><input id="share-url" type="url" readonly /></label></dialog>
+</body>
+</html>
