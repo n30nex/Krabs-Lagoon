@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "derivedAt": "2026-08-01",
+  "provenance": "Original Canadaverse Lagoon runtime artwork.",
+  "backdrops": [
+    {
+      "filename": "lagoon-backdrop-768.2d73d3658909.webp",
+      "type": "image/webp",
+      "width": 768,
+      "height": 576,
+      "bytes": 131644
+    },
+    {
+      "filename": "lagoon-backdrop-768.69d18055bb93.avif",
+      "type": "image/avif",
+      "width": 768,
+      "height": 576,
+      "bytes": 63448
+    },
+    {
+      "filename": "lagoon-backdrop-1280.98891ad36585.webp",
+      "type": "image/webp",
+      "width": 1280,
+      "height": 960,
+      "bytes": 288014
+    },
+    {
+      "filename": "lagoon-backdrop-1280.603ba9f36abf.avif",
+      "type": "image/avif",
+      "width": 1280,
+      "height": 960,
+      "bytes": 134612
+    },
+    {
+      "filename": "lagoon-backdrop-2048.5369cda3d46c.webp",
+      "type": "image/webp",
+      "width": 2048,
+      "height": 1536,
+      "bytes": 507044
+    },
+    {
+      "filename": "lagoon-backdrop-2048.ca934d39100c.avif",
+      "type": "image/avif",
+      "width": 2048,
+      "height": 1536,
+      "bytes": 223900
+    }
+  ],
+  "atlas": {
+    "filename": "lagoon-runtime-atlas.02801054c4ab.webp",
+    "type": "image/webp",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 601368,
+    "sprites": {
+      "clusterLarge": {
+        "x": 4,
+        "y": 4,
+        "width": 384,
+        "height": 384,
+        "source": "clusters/cluster-island-large-384.png"
+      },
+      "clusterGlow": {
+        "x": 392,
+        "y": 4,
+        "width": 320,
+        "height": 320,
+        "source": "clusters/cluster-glow-320.png"
+      },
+      "clusterMedium": {
+        "x": 4,
+        "y": 392,
+        "width": 320,
+        "height": 320,
+        "source": "clusters/cluster-island-medium-320.png"
+      },
+      "clusterSmall": {
+        "x": 328,
+        "y": 392,
+        "width": 256,
+        "height": 256,
+        "source": "clusters/cluster-island-small-256.png"
+      },
+      "activeRing": {
+        "x": 588,
+        "y": 392,
+        "width": 128,
+        "height": 128,
+        "source": "effects/active-ring-128.png"
+      },
+      "staleRing": {
+        "x": 720,
+        "y": 392,
+        "width": 128,
+        "height": 128,
+        "source": "effects/stale-ring-128.png"
+      },
+      "nodeCompanion": {
+        "x": 852,
+        "y": 392,
+        "width": 96,
+        "height": 96,
+        "source": "nodes/node-companion-96.png"
+      },
+      "nodeObserver": {
+        "x": 4,
+        "y": 716,
+        "width": 96,
+        "height": 96,
+        "source": "nodes/node-observer-96.png"
+      },
+      "nodeOther": {
+        "x": 104,
+        "y": 716,
+        "width": 96,
+        "height": 96,
+        "source": "nodes/node-unknown-96.png"
+      },
+      "nodeRepeater": {
+        "x": 204,
+        "y": 716,
+        "width": 96,
+        "height": 96,
+        "source": "nodes/node-repeater-96.png"
+      },
+      "nodeRoom": {
+        "x": 304,
+        "y": 716,
+        "width": 96,
+        "height": 96,
+        "source": "nodes/node-room-96.png"
+      },
+      "nodeRouter": {
+        "x": 404,
+        "y": 716,
+        "width": 96,
+        "height": 96,
+        "source": "nodes/node-router-96.png"
+      },
+      "labelPlate": {
+        "x": 504,
+        "y": 716,
+        "width": 192,
+        "height": 64,
+        "source": "clusters/iata-label-plate-192x64.png"
+      }
+    }
+  }
+}
