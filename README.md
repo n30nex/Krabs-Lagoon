@@ -4,6 +4,11 @@
 
 A radio-free view of the Canadian mesh. Islands group recently heard nodes by observer region. Select a node to inspect it, search by callsign, or open the Activity tab for network totals.
 
+For room chat and packet activity, see the [Room viewer](room/README.md).
+It runs separately from the map and includes an offline demo. Its [MIT license](room/LICENSE)
+and [privacy guidance](room/SECURITY.md) apply to the viewer. To run both apps
+at once, keep the map on port 8000 and set `LAGOON_PORT=8001` for the Docker demo.
+
 ## Run locally
 
 Requires Python 3.9+ and a modern browser. No installation, radio, serial port, account, or API key is needed.
