@@ -1,0 +1,556 @@
+{
+  "version": "3.0.0",
+  "backgrounds": {
+    "desktop": "/assets/krabs-lagoon/backgrounds/krabs-lagoon-room-desktop-v3.png",
+    "mobile": "/assets/krabs-lagoon/backgrounds/krabs-lagoon-room-mobile-v3.png",
+    "ultrawide": "/assets/krabs-lagoon/backgrounds/krabs-lagoon-room-ultrawide-v3.png"
+  },
+  "screens": {
+    "desktop": {
+      "screen-chat": {
+        "quad": [
+          [
+            0.428,
+            0.16
+          ],
+          [
+            0.899,
+            0.126
+          ],
+          [
+            0.889,
+            0.66
+          ],
+          [
+            0.444,
+            0.638
+          ]
+        ],
+        "purpose": "chat",
+        "title": "Room Activity",
+        "safeInset": [
+          0.07,
+          0.08,
+          0.055,
+          0.06
+        ],
+        "maxRows": 9,
+        "fontScale": 1.0
+      },
+      "screen-packets": {
+        "quad": [
+          [
+            0.165,
+            0.148
+          ],
+          [
+            0.289,
+            0.145
+          ],
+          [
+            0.287,
+            0.294
+          ],
+          [
+            0.166,
+            0.296
+          ]
+        ],
+        "purpose": "packets",
+        "title": "Packets",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 2,
+        "fontScale": 0.68
+      },
+      "screen-nodes": {
+        "quad": [
+          [
+            0.302,
+            0.166
+          ],
+          [
+            0.413,
+            0.169
+          ],
+          [
+            0.41,
+            0.3
+          ],
+          [
+            0.305,
+            0.296
+          ]
+        ],
+        "purpose": "nodes",
+        "title": "Nodes",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 2,
+        "fontScale": 0.64
+      },
+      "screen-health": {
+        "quad": [
+          [
+            0.17,
+            0.348
+          ],
+          [
+            0.292,
+            0.349
+          ],
+          [
+            0.289,
+            0.515
+          ],
+          [
+            0.172,
+            0.513
+          ]
+        ],
+        "purpose": "pulse",
+        "title": "Pulse",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 4,
+        "fontScale": 0.66
+      },
+      "screen-radio": {
+        "quad": [
+          [
+            0.3,
+            0.358
+          ],
+          [
+            0.406,
+            0.36
+          ],
+          [
+            0.404,
+            0.517
+          ],
+          [
+            0.302,
+            0.515
+          ]
+        ],
+        "purpose": "radio",
+        "title": "Radio",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 4,
+        "fontScale": 0.62
+      },
+      "screen-status": {
+        "quad": [
+          [
+            0.171,
+            0.612
+          ],
+          [
+            0.337,
+            0.613
+          ],
+          [
+            0.335,
+            0.708
+          ],
+          [
+            0.173,
+            0.705
+          ]
+        ],
+        "purpose": "observer",
+        "title": "Observer",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 3,
+        "fontScale": 0.6
+      }
+    },
+    "mobile": {
+      "screen-chat": {
+        "quad": [
+          [
+            0.103,
+            0.206
+          ],
+          [
+            0.825,
+            0.194
+          ],
+          [
+            0.821,
+            0.548
+          ],
+          [
+            0.112,
+            0.532
+          ]
+        ],
+        "purpose": "chat",
+        "title": "Room Activity",
+        "safeInset": [
+          0.07,
+          0.08,
+          0.055,
+          0.06
+        ],
+        "maxRows": 9,
+        "fontScale": 1.0
+      },
+      "screen-packets": {
+        "quad": [
+          [
+            0.795,
+            0.319
+          ],
+          [
+            0.956,
+            0.319
+          ],
+          [
+            0.953,
+            0.394
+          ],
+          [
+            0.797,
+            0.393
+          ]
+        ],
+        "purpose": "packets",
+        "title": "Packets",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 2,
+        "fontScale": 0.68
+      },
+      "screen-nodes": {
+        "quad": [
+          [
+            0.794,
+            0.423
+          ],
+          [
+            0.959,
+            0.421
+          ],
+          [
+            0.957,
+            0.518
+          ],
+          [
+            0.796,
+            0.519
+          ]
+        ],
+        "purpose": "nodes",
+        "title": "Nodes",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 2,
+        "fontScale": 0.64
+      },
+      "screen-health": {
+        "quad": [
+          [
+            0.134,
+            0.631
+          ],
+          [
+            0.48,
+            0.631
+          ],
+          [
+            0.478,
+            0.724
+          ],
+          [
+            0.136,
+            0.721
+          ]
+        ],
+        "purpose": "pulse",
+        "title": "Pulse",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 4,
+        "fontScale": 0.66
+      },
+      "screen-radio": {
+        "quad": [
+          [
+            0.495,
+            0.631
+          ],
+          [
+            0.872,
+            0.631
+          ],
+          [
+            0.869,
+            0.724
+          ],
+          [
+            0.497,
+            0.722
+          ]
+        ],
+        "purpose": "radio",
+        "title": "Radio",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 4,
+        "fontScale": 0.62
+      },
+      "screen-status": {
+        "quad": [
+          [
+            0.134,
+            0.733
+          ],
+          [
+            0.871,
+            0.732
+          ],
+          [
+            0.869,
+            0.822
+          ],
+          [
+            0.136,
+            0.819
+          ]
+        ],
+        "purpose": "observer",
+        "title": "Observer",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 3,
+        "fontScale": 0.6
+      }
+    },
+    "ultrawide": {
+      "screen-chat": {
+        "quad": [
+          [
+            0.446,
+            0.16
+          ],
+          [
+            0.7992,
+            0.126
+          ],
+          [
+            0.7918,
+            0.66
+          ],
+          [
+            0.458,
+            0.638
+          ]
+        ],
+        "purpose": "chat",
+        "title": "Room Activity",
+        "safeInset": [
+          0.07,
+          0.08,
+          0.055,
+          0.06
+        ],
+        "maxRows": 9,
+        "fontScale": 1.0
+      },
+      "screen-packets": {
+        "quad": [
+          [
+            0.249,
+            0.148
+          ],
+          [
+            0.342,
+            0.145
+          ],
+          [
+            0.3403,
+            0.294
+          ],
+          [
+            0.2495,
+            0.296
+          ]
+        ],
+        "purpose": "packets",
+        "title": "Packets",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 2,
+        "fontScale": 0.68
+      },
+      "screen-nodes": {
+        "quad": [
+          [
+            0.3515,
+            0.166
+          ],
+          [
+            0.4348,
+            0.169
+          ],
+          [
+            0.4325,
+            0.3
+          ],
+          [
+            0.3538,
+            0.296
+          ]
+        ],
+        "purpose": "nodes",
+        "title": "Nodes",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 2,
+        "fontScale": 0.64
+      },
+      "screen-health": {
+        "quad": [
+          [
+            0.2525,
+            0.348
+          ],
+          [
+            0.344,
+            0.349
+          ],
+          [
+            0.3418,
+            0.515
+          ],
+          [
+            0.254,
+            0.513
+          ]
+        ],
+        "purpose": "pulse",
+        "title": "Pulse",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 4,
+        "fontScale": 0.66
+      },
+      "screen-radio": {
+        "quad": [
+          [
+            0.35,
+            0.358
+          ],
+          [
+            0.4295,
+            0.36
+          ],
+          [
+            0.428,
+            0.517
+          ],
+          [
+            0.3515,
+            0.515
+          ]
+        ],
+        "purpose": "radio",
+        "title": "Radio",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 4,
+        "fontScale": 0.62
+      },
+      "screen-status": {
+        "quad": [
+          [
+            0.2533,
+            0.612
+          ],
+          [
+            0.3778,
+            0.613
+          ],
+          [
+            0.3763,
+            0.708
+          ],
+          [
+            0.2548,
+            0.705
+          ]
+        ],
+        "purpose": "observer",
+        "title": "Observer",
+        "safeInset": [
+          0.08,
+          0.08,
+          0.12,
+          0.08
+        ],
+        "maxRows": 3,
+        "fontScale": 0.6
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+diff --git a/.gitignore b/.gitignore
+index 29fa367..f798782 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -23,3 +23,4 @@ platformio.local.ini
+ .cursor/*
+ .claude/*
+-.cursorrules
+\ No newline at end of file
++.cursorrules
++lagoon-private/
+diff --git a/examples/simple_room_server/LagoonExport.h b/examples/simple_room_server/LagoonExport.h
+new file mode 100644
+index 0000000..4db0b77
+--- /dev/null
++++ b/examples/simple_room_server/LagoonExport.h
+@@ -0,0 +1,45 @@
++#pragma once
++// Local UART export for deliberately published rooms. No CLI input, payload dump, or network client.
++#include <Arduino.h>
++#ifndef LAGOON_PRIVATE_CONFIGURED
++#error "Generate your own ignored lagoon-private/credentials.h before building this variant"
++#endif
++static_assert(sizeof(ADMIN_PASSWORD) >= 13 && sizeof(ADMIN_PASSWORD) <= 16, "Use 12-15 admin password bytes");
++static_assert(sizeof(ROOM_PASSWORD) >= 13 && sizeof(ROOM_PASSWORD) <= 16, "Use 12-15 room password bytes");
++
++namespace lagoon {
++inline void prefix(const uint8_t* key) {
++  for (uint8_t i = 0; i < 4; ++i) Serial.printf("%02x", static_cast<unsigned>(key[i]));
++}
++
++inline void post(const uint8_t* key, const char* accepted) {
++  if (!Serial.availableForWrite()) return;
++  Serial.print("\nKLJSON {\"schema\":1,\"source\":\"room_server\",\"type\":\"room_message\",\"sender_key_prefix\":\"");
++  prefix(key);
++  Serial.print("\",\"text\":\"");
++  for (const unsigned char* p = reinterpret_cast<const unsigned char*>(accepted); *p; ++p) {
++    if (*p == '"' || *p == '\\') Serial.write('\\');
++    Serial.write(*p < 32 ? ' ' : *p);
++  }
++  Serial.println("\"}");
++}
++
++inline void packet(unsigned type, bool rx, float snr, float rssi) {
++  static unsigned long last = 0;
++  const unsigned long now = millis();
++  if (now - last < 250 || !Serial.availableForWrite()) return;
++  last = now;
++  Serial.printf("\nKLJSON {\"schema\":1,\"source\":\"room_server\",\"type\":\"packet\",\"direction\":\"%s\",\"packet_type\":%u", rx ? "rx" : "tx", type);
++  if (rx) Serial.printf(",\"snr\":%.1f,\"rssi\":%.1f", snr, rssi);
++  Serial.println("}");
++}
++
++inline void node(const uint8_t* key, unsigned type) {
++  if (!Serial.availableForWrite()) return;
++  const char* role = type == ADV_TYPE_REPEATER ? "repeater" : type == ADV_TYPE_CHAT ? "companion" :
++                     type == ADV_TYPE_ROOM ? "room" : type == ADV_TYPE_SENSOR ? "sensor" : "node";
++  Serial.print("\nKLJSON {\"schema\":1,\"source\":\"room_server\",\"type\":\"node_seen\",\"public_key_prefix\":\"");
++  prefix(key);
++  Serial.printf("\",\"role\":\"%s\"}\n", role);
++}
++}
+diff --git a/examples/simple_room_server/MyMesh.cpp b/examples/simple_room_server/MyMesh.cpp
+index de5507d..3663233 100644
+--- a/examples/simple_room_server/MyMesh.cpp
++++ b/examples/simple_room_server/MyMesh.cpp
+@@ -1,3 +1,6 @@
+ #include "MyMesh.h"
++#if KRABS_LAGOON_PUBLIC_ROOM
++#include "LagoonExport.h"
++#endif
+ 
+ #define REPLY_DELAY_MILLIS          1500
+@@ -45,4 +48,7 @@ void MyMesh::addPost(ClientInfo *client, const char *postData) {
+ 
+   posts[next_post_idx].post_timestamp = getRTCClock()->getCurrentTimeUnique();
++#if KRABS_LAGOON_PUBLIC_ROOM
++  lagoon::post(client->id.pub_key, posts[next_post_idx].text);
++#endif
+   next_post_idx = (next_post_idx + 1) % MAX_UNSYNCED_POSTS;
+ 
+@@ -200,4 +206,13 @@ int MyMesh::handleRequest(ClientInfo *sender, uint32_t sender_timestamp, uint8_t
+ }
+ 
++#if KRABS_LAGOON_PUBLIC_ROOM
++void MyMesh::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, uint32_t timestamp,
++                          const uint8_t* app_data, size_t app_data_len) {
++  mesh::Mesh::onAdvertRecv(packet, id, timestamp, app_data, app_data_len);
++  AdvertDataParser advert(app_data, app_data_len);
++  if (packet && advert.isValid()) lagoon::node(id.pub_key, advert.getType());
++}
++#endif
++
+ void MyMesh::logRxRaw(float snr, float rssi, const uint8_t raw[], int len) {
+ #if MESH_PACKET_LOGGING
+@@ -219,4 +234,7 @@ void MyMesh::logRxRaw(float snr, float rssi, const uint8_t raw[], int len) {
+ 
+ void MyMesh::logRx(mesh::Packet *pkt, int len, float score) {
++#if KRABS_LAGOON_PUBLIC_ROOM
++  if (pkt) lagoon::packet(pkt->getPayloadType(), true, _radio->getLastSNR(), _radio->getLastRSSI());
++#endif
+ #ifdef WITH_MQTT_BRIDGE
+   // MQTT bridge: always feed RX packets — bridge decides based on mqtt.rx setting
+@@ -243,4 +261,7 @@ void MyMesh::logRx(mesh::Packet *pkt, int len, float score) {
+ }
+ void MyMesh::logTx(mesh::Packet *pkt, int len) {
++#if KRABS_LAGOON_PUBLIC_ROOM
++  if (pkt) lagoon::packet(pkt->getPayloadType(), false, 0, 0);
++#endif
+ #ifdef WITH_MQTT_BRIDGE
+   // MQTT bridge: always feed TX packets — bridge decides based on mqtt.tx setting
+diff --git a/examples/simple_room_server/MyMesh.h b/examples/simple_room_server/MyMesh.h
+index 72e5ff9..e391322 100644
+--- a/examples/simple_room_server/MyMesh.h
++++ b/examples/simple_room_server/MyMesh.h
+@@ -143,4 +143,8 @@ protected:
+ 
+   void logRxRaw(float snr, float rssi, const uint8_t raw[], int len) override;
++#if KRABS_LAGOON_PUBLIC_ROOM
++  void onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, uint32_t timestamp,
++                    const uint8_t* app_data, size_t app_data_len) override;
++#endif
+   void logRx(mesh::Packet* pkt, int len, float score) override;
+   void logTx(mesh::Packet* pkt, int len) override;
+diff --git a/variants/heltec_v3/platformio.ini b/variants/heltec_v3/platformio.ini
+index 4bd3819..32c2fba 100644
+--- a/variants/heltec_v3/platformio.ini
++++ b/variants/heltec_v3/platformio.ini
+@@ -560,2 +560,15 @@ extends = Heltec_lora32_v3
+ build_src_filter = ${Heltec_lora32_v3.build_src_filter}
+   +<../examples/kiss_modem/>
++
++[env:Heltec_v3_lagoon_room]
++extends = env:Heltec_v3_room_server
++build_flags =
++  ${Heltec_lora32_v3.build_flags}
++  -D DISPLAY_CLASS=SSD1306Display
++  -D KRABS_LAGOON_PUBLIC_ROOM=1
++  -include lagoon-private/credentials.h
++build_src_filter =
++  ${env:Heltec_v3_room_server.build_src_filter}
++  -<helpers/MQTTMessageBuilder.cpp>
++  -<helpers/JWTHelper.cpp>
++  -<helpers/bridges/MQTTBridge.cpp>

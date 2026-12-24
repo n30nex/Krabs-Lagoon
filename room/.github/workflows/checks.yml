@@ -1,0 +1,60 @@
+name: Room viewer checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: room-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test offline and pseudo-terminal modes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/room-tests"
+          . "$RUNNER_TEMP/room-tests/bin/activate"
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -m unittest discover -v
+          python tools/check_public_tree.py
+      - name: Start clean Docker demo and test desktop and mobile
+        run: |
+          docker compose config --quiet
+          LAGOON_DEVICE=/dev/fixture LAGOON_DEVICE_GID=20 docker compose -f compose.yaml -f compose.serial.yaml config --quiet
+          docker compose up --build --detach
+          trap 'docker compose down' EXIT
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8000/api/health && break; sleep 1; done
+          . "$RUNNER_TEMP/room-tests/bin/activate"
+          python -m pip install playwright==1.65.3
+          python -m playwright install --with-deps chromium
+          python tools/check_ui.py
+  heltec-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check optional adapter against public firmware and build (never flash)
+        run: |
+          fw="$RUNNER_TEMP/MeshCore"
+          git init -q "$fw"
+          pin=706d1c7ea28ad852aadc48c4c3d1ae9def669b07
+          git -C "$fw" fetch -q --depth=1 https://github.com/agessaman/MeshCore.git "$pin"
+          git -C "$fw" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$fw" rev-parse HEAD)" = "$pin"
+          git -C "$fw" apply --check "$GITHUB_WORKSPACE/firmware/heltec-v3-room-export.patch"
+          git -C "$fw" apply "$GITHUB_WORKSPACE/firmware/heltec-v3-room-export.patch"
+          python3 firmware/make_local_config.py "$fw"
+          python3 -m venv "$RUNNER_TEMP/room-pio"
+          . "$RUNNER_TEMP/room-pio/bin/activate"
+          python -m pip install platformio==6.2.0
+          pio run --project-dir "$fw" --environment Heltec_v3_lagoon_room --jobs 2

@@ -1,0 +1,10 @@
+services:
+  room:
+    environment:
+      LAGOON_MODE: serial
+      LAGOON_DEVICE: /dev/lagoon-room
+      LAGOON_PUBLISH_CHAT: "${LAGOON_PUBLISH_CHAT:-0}"
+    devices:
+      - "${LAGOON_DEVICE:?Set the path of your own room radio}:/dev/lagoon-room:rw"
+    group_add:
+      - "${LAGOON_DEVICE_GID:?Set the group ID of your serial device}"
