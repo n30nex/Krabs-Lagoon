@@ -12,12 +12,13 @@ selected.
 The patch is version-specific; do not force it onto another tree or downgrade
 a running node without reviewing your operator's firmware requirements.
 
-From the viewer checkout (POSIX shell, Git, Python 3.11+, PlatformIO):
+From `Krabs-Lagoon/room/` (POSIX shell, Git, Python 3.11+, PlatformIO),
+keep the firmware checkout outside the Lagoon repository:
 
 ```sh
 viewer="$PWD"
-git clone https://github.com/agessaman/MeshCore.git ../MeshCore-lagoon
-fw="../MeshCore-lagoon"
+fw="$viewer/../../MeshCore-lagoon"
+git clone https://github.com/agessaman/MeshCore.git "$fw"
 git -C "$fw" checkout --detach 706d1c7ea28ad852aadc48c4c3d1ae9def669b07
 git -C "$fw" apply --check "$viewer/firmware/heltec-v3-room-export.patch"
 git -C "$fw" apply "$viewer/firmware/heltec-v3-room-export.patch"

@@ -1,10 +1,12 @@
 """Check the Git index, not the developer's private working files. Never print matched values."""
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import struct
 import subprocess
 import zlib
 
+REPO = Path(__file__).resolve().parents[2]
+WORKFLOW = ".github/workflows/room-checks.yml"
 ROOT = {".gitattributes",".gitignore",".dockerignore","Dockerfile","LICENSE","README.md","SECURITY.md",
         "compose.yaml","compose.serial.yaml","requirements.txt"}
 TEXT = {
@@ -14,7 +16,6 @@ TEXT = {
     r"tests/(?:__init__|test_[a-z_]+)\.py",
     r"tools/(?:check_ui|check_public_tree)\.py",
     r"firmware/(?:README\.md|MeshCore-LICENSE\.txt|heltec-v3-room-export\.patch|make_local_config\.py)",
-    r"\.github/workflows/checks\.yml",
 }
 ART = re.compile(r"static/assets/krabs-lagoon/(?:backgrounds/krabs-lagoon-room-(?:desktop|mobile|ultrawide)-v3|"
                  r"branding/(?:favicon|krabs-lagoon-logo)|character/krab-avatar-(?:idle|alert|reading|celebrate|sleepy)|"
@@ -47,14 +48,17 @@ def png_clean(blob):
 
 def main():
     total=0
-    for entry in subprocess.check_output(["git","ls-files","--stage","-z"]).split(b"\0"):
+    files = subprocess.check_output(
+        ["git","ls-files","--stage","-z","--","room/",WORKFLOW], cwd=REPO)
+    for entry in files.split(b"\0"):
         if not entry:continue
-        meta,name=entry.decode().split("\t",1);mode,oid,stage=meta.split()
+        meta,path=entry.decode().split("\t",1);mode,oid,stage=meta.split()
+        name=path.removeprefix("room/")
         if mode not in ("100644","100755") or stage!="0" or not (
-                name in ROOT or any(re.fullmatch(p,name) for p in TEXT)
+                path==WORKFLOW or name in ROOT or any(re.fullmatch(p,name) for p in TEXT)
                 or ART.fullmatch(name) or name=="docs/room-demo.png"):
-            raise SystemExit("Unreviewed file type/path: "+name)
-        blob=subprocess.check_output(["git","cat-file","blob",oid])
+            raise SystemExit("Unreviewed file type/path: "+path)
+        blob=subprocess.check_output(["git","cat-file","blob",oid],cwd=REPO)
         if len(blob)>8*1024*1024:
             raise SystemExit("Unexpected file size: "+name)
         if PurePosixPath(name).suffix==".png":

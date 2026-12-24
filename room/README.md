@@ -2,16 +2,19 @@
 
 A read-only MeshCore room chat viewer in an illustrated underwater radio
 desk. Open a monitor to enlarge it, switch to **Readable** for a transcript,
-or use the chat-first layout on a phone. This is the restored **room server**
-application, not the [separate Beacon network map](https://github.com/n30nex/Krabs-Lagoon).
+or use the chat-first layout on a phone. The [Beacon network map](../README.md)
+runs independently at the repository root.
+
+This directory includes the history of [Krabs-Lagoon-Room through commit
+5f9b5b1](https://github.com/n30nex/Krabs-Lagoon-Room/commit/5f9b5b19b98d4177d6f3eb4810da4b0d556cd645).
 
 ![Desktop room viewer with explicitly synthetic demo messages](docs/room-demo.png)
 
 ## Try it without a radio
 
 ```sh
-git clone https://github.com/n30nex/Krabs-Lagoon-Room.git
-cd Krabs-Lagoon-Room
+git clone https://github.com/n30nex/Krabs-Lagoon.git
+cd Krabs-Lagoon/room
 docker compose up --build
 ```
 
@@ -19,6 +22,10 @@ Open **[localhost:8000](http://localhost:8000)**. The demo runs locally
 with invented messages, packet samples and heard stations. No sign-in,
 radio, MQTT broker, external tile server or cloud API is needed. After the
 initial dependency download, the demo works offline. Stop with Ctrl+C.
+
+Run all viewer commands from `room/`. If the map is already using port 8000,
+set `LAGOON_PORT=8001` for Docker Compose or use `--port 8001` with Uvicorn,
+then open [localhost:8001](http://localhost:8001).
 
 Without Docker (Python 3.11+, Linux/macOS):
 

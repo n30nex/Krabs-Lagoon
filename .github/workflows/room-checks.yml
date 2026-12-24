@@ -2,10 +2,15 @@ name: Room viewer checks
 on:
   push:
     branches: [main]
+    paths: ['room/**', '.github/workflows/room-checks.yml']
   pull_request:
+    paths: ['room/**', '.github/workflows/room-checks.yml']
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: room
 concurrency:
   group: room-checks-${{ github.ref }}
   cancel-in-progress: true
@@ -51,8 +56,9 @@ jobs:
           git -C "$fw" fetch -q --depth=1 https://github.com/agessaman/MeshCore.git "$pin"
           git -C "$fw" checkout -q --detach FETCH_HEAD
           test "$(git -C "$fw" rev-parse HEAD)" = "$pin"
-          git -C "$fw" apply --check "$GITHUB_WORKSPACE/firmware/heltec-v3-room-export.patch"
-          git -C "$fw" apply "$GITHUB_WORKSPACE/firmware/heltec-v3-room-export.patch"
+          patch="$PWD/firmware/heltec-v3-room-export.patch"
+          git -C "$fw" apply --check "$patch"
+          git -C "$fw" apply "$patch"
           python3 firmware/make_local_config.py "$fw"
           python3 -m venv "$RUNNER_TEMP/room-pio"
           . "$RUNNER_TEMP/room-pio/bin/activate"
